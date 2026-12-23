@@ -1,0 +1,2 @@
+CompileFlags:
+  Add: [-resource-dir=/Library/Developer/CommandLineTools/usr/lib/clang/21]
