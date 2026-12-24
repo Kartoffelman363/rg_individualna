@@ -51,20 +51,20 @@ glm::mat3 rotacija(const Os os, const float kot) {
     }
 }
 
-void zgradiVrtenino(const std::vector<glm::vec3>& c, const Os os, const float th0, const float th1, const float dth, std::vector<Oglisce>& V, std::vector<GLuint>& I) {
+void zgradiVrtenino(const std::vector<glm::vec3>& c, const Os os, const float thMin, const float thMax, const float dth, std::vector<Oglisce>& V, std::vector<GLuint>& I) {
     V.clear();
     I.clear();
     const int L = static_cast<int>(c.size());
-    if (L < 2 || dth <= 0.0f || th1 <= th0) {
+    if (L < 2 || dth <= 0.0f || thMax <= thMin) {
         return;
     }
 
-    const int K = static_cast<int>(std::ceil((th1 - th0) / dth - 1e-4f));
+    const int K = static_cast<int>(std::ceil((thMax - thMin) / dth - 1e-4f));
 
     // mreza tock
     V.reserve((K + 1) * L);
     for (int k = 0; k <= K; ++k) {
-        const float th = std::min(th0 + k * dth, th1);
+        const float th = std::min(thMin + k * dth, thMax);
         const glm::mat3 R = rotacija(os, glm::radians(th));
         for (int l = 0; l < L; ++l)
             V.push_back({ R * c[l], glm::vec3(0.0f) });

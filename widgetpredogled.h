@@ -10,6 +10,8 @@
 #include <glm/glm.hpp>
 #include <vector>
 
+#include "krivulje.h"
+
 class WidgetPredogled  : public QOpenGLWidget {
     Q_OBJECT
 public:
@@ -18,8 +20,23 @@ public:
     ~WidgetPredogled() override;
 public slots:
     void nastaviTocke(const std::vector<glm::vec3>& t);
+    void nastaviOs(int v);
+    void nastaviThMin(double v);
+    void nastaviThMax(double v);
+    void nastaviDTh(double v);
+    void nastaviUMin(double v);
+    void nastaviUMax(double v);
+    void nastaviDU(double v);
 
 private:
+    Os os = Os::Y;
+    float thMin = 0.0f;
+    float thMax = 360.0f;
+    float dth = 10.0f;
+    float uMin = 0.0f;
+    float uMax = 1000.0f;
+    float du = 0.1f;
+
     QOpenGLFunctions_3_3_Core* gl{};
 	unsigned int id_sencilni_program{};
     void PrevediSencilnike();

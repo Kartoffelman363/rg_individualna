@@ -28,7 +28,14 @@ WidgetOpenGLDraw::~WidgetOpenGLDraw() {
 	//počisti stanje
     gl->glDeleteVertexArrays(1,&id_VAO_lomljenka);
 	gl->glDeleteBuffers(1,&id_VBO_lomljenka);
-    gl->glDeleteProgram(id_sencilni_program);
+	gl->glDeleteVertexArrays(1,&id_VAO_os);
+	gl->glDeleteBuffers(1,&id_VBO_os);
+	gl->glDeleteProgram(id_sencilni_program);
+}
+
+void WidgetOpenGLDraw::nastaviOs(int i) {
+	os = static_cast<Os>(i);
+	update();
 }
 
 void WidgetOpenGLDraw::printProgramInfoLog(const GLuint obj) const {

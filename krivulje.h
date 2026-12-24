@@ -20,6 +20,6 @@ enum class Os {
 struct Oglisce { glm::vec3 pos; glm::vec3 norm; };
 std::vector<glm::vec3> vzorciLomljenko(const std::vector<glm::vec3>& P, float uMin, float uMax, float du);
 glm::mat3 rotacija(Os os, float kot);
-void zgradiVrtenino(const std::vector<glm::vec3>& c, Os os, float th0, float th1, float dth, std::vector<Oglisce>& V, std::vector<GLuint>& I);
+void zgradiVrtenino(const std::vector<glm::vec3>& c, Os os, float thMin, float thMax, float dth, std::vector<Oglisce>& V, std::vector<GLuint>& I);
 
 #endif //INDIVIDUALNA_KRIVULJE_H

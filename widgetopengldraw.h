@@ -14,6 +14,8 @@ public:
     explicit WidgetOpenGLDraw(QWidget* parent);
 
 	~WidgetOpenGLDraw() override;
+public slots:
+    void nastaviOs(int i);
 private:
 	void PrevediSencilnike();
 	void printProgramInfoLog(GLuint obj) const;

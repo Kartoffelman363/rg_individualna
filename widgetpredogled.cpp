@@ -37,6 +37,41 @@ void WidgetPredogled::nastaviTocke(const std::vector<glm::vec3>& t) {
     mrezaSpremenjena = true;
     update();
 }
+void WidgetPredogled::nastaviOs(int v) {
+	os = static_cast<Os>(v);
+	mrezaSpremenjena = true;
+	update();
+}
+void WidgetPredogled::nastaviThMin(const double v) {
+	thMin = static_cast<float>(v);
+	mrezaSpremenjena = true;
+	update();
+}
+void WidgetPredogled::nastaviThMax(const double v) {
+	thMax = static_cast<float>(v);
+	mrezaSpremenjena = true;
+	update();
+}
+void WidgetPredogled::nastaviDTh(const double v) {
+	dth = static_cast<float>(v);
+	mrezaSpremenjena = true;
+	update();
+}
+void WidgetPredogled::nastaviUMin(const double v) {
+	uMin = static_cast<float>(v);
+	mrezaSpremenjena = true;
+	update();
+}
+void WidgetPredogled::nastaviUMax(const double v) {
+	uMax = static_cast<float>(v);
+	mrezaSpremenjena = true;
+	update();
+}
+void WidgetPredogled::nastaviDU(const double v) {
+	du = static_cast<float>(v);
+	mrezaSpremenjena = true;
+	update();
+}
 
 void WidgetPredogled::printProgramInfoLog(const GLuint obj) const {
 	int infoLogLength = 0;
@@ -98,10 +133,10 @@ void WidgetPredogled::paintGL() {
 	gl->glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	if (mrezaSpremenjena) {
-		std::vector<glm::vec3> c = vzorciLomljenko(tocke, 0.0f, float(tocke.size()) - 1.0f, 0.1f);
+		const std::vector<glm::vec3> c = vzorciLomljenko(tocke, uMin, uMax, du);
 		std::vector<Oglisce> V;
 		std::vector<unsigned int> I;
-		zgradiVrtenino(c, Os::Y, 0.0f, 360.0f, 10.0f, V, I);
+		zgradiVrtenino(c, os, thMin, thMax, dth, V, I);
 
 		gl->glBindVertexArray(id_VAO_vrtenina);
 		gl->glBindBuffer(GL_ARRAY_BUFFER, id_VBO_vrtenina);
