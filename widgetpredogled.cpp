@@ -15,6 +15,7 @@
 
 #include <QtWidgets/QApplication>
 #include <cstddef>
+#include <QMouseEvent>
 
 #include "helper.h"
 #include "krivulje.h"
@@ -64,7 +65,7 @@ void WidgetPredogled::PrevediSencilnike() {
 
 	{  // vhod v senčilnik oglišč je in_Pos, izhod pa gl_Position (rezervirana beseda)
         const auto vs = gl->glCreateShader(GL_VERTEX_SHADER);
-		const auto vss = Helper::PreberiDatoteko(":/shaders/vsencilnik.vert");
+		const auto vss = Helper::PreberiDatoteko(":/shaders/vvrtenina.vert");
         std::cout << vss <<std::endl;
 		const auto vssc = vss.c_str();
         gl->glShaderSource(vs, 1, &vssc, nullptr);
@@ -75,7 +76,7 @@ void WidgetPredogled::PrevediSencilnike() {
 
 	{  // out_Color je barva, ki bo prišla do zaslona
         const auto fs = gl->glCreateShader(GL_FRAGMENT_SHADER);
-        const auto fss = Helper::PreberiDatoteko(":/shaders/fsencilnik.frag");
+        const auto fss = Helper::PreberiDatoteko(":/shaders/fvrtenina.frag");
         std::cout << fss << std::endl;
 		const auto fssc = fss.c_str();
         gl->glShaderSource(fs, 1, &fssc, nullptr);
@@ -112,11 +113,31 @@ void WidgetPredogled::paintGL() {
 	}
 
 	gl->glUseProgram(id_sencilni_program);
-	const glm::mat4 P = glm::perspective(glm::radians(45.f), static_cast<float>(width()) / height(), 0.1f, 100.f);
-	const glm::mat4 Vm = glm::lookAt(glm::vec3(0, 1, 3), glm::vec3(0), glm::vec3(0, 1, 0));
-	glm::mat4 PVM = P * Vm;
-	gl->glUniformMatrix4fv(gl->glGetUniformLocation(id_sencilni_program, "PVM"), 1, GL_FALSE, glm::value_ptr(PVM));
-	gl->glUniform1i(gl->glGetUniformLocation(id_sencilni_program, "vir_barve"), 2);
+	const GLuint p = id_sencilni_program;
+
+	glm::mat4 model(1.0f);
+
+	glm::mat4 view(1.0f);
+	view = glm::rotate(view, glm::radians(-kamRot.y), glm::vec3(1.0f, 0.0f, 0.0f));
+	view = glm::rotate(view, glm::radians(-kamRot.x), glm::vec3(0.0f, 1.0f, 0.0f));
+	view = glm::translate(view, -kamPoz);
+
+	glm::mat4 proj = glm::perspective(glm::radians(60.0f), float(width()) / height(), 0.01f, 1000.0f);
+	gl->glUniformMatrix4fv(gl->glGetUniformLocation(p, "model"),      1, GL_FALSE, glm::value_ptr(model));
+	gl->glUniformMatrix4fv(gl->glGetUniformLocation(p, "view"),       1, GL_FALSE, glm::value_ptr(view));
+	gl->glUniformMatrix4fv(gl->glGetUniformLocation(p, "projection"), 1, GL_FALSE, glm::value_ptr(proj));
+
+	// luc
+	gl->glUniform3fv(gl->glGetUniformLocation(p, "lightPos"), 1, glm::value_ptr(kamPoz));
+	gl->glUniform3fv(gl->glGetUniformLocation(p, "viewPos"),  1, glm::value_ptr(kamPoz));
+
+	gl->glUniform3f(gl->glGetUniformLocation(p, "I_a"), 1.0f, 1.0f, 1.0f);
+	gl->glUniform3f(gl->glGetUniformLocation(p, "I_p"), 1.0f, 1.0f, 1.0f);
+	gl->glUniform3f(gl->glGetUniformLocation(p, "R_a"), 0.15f, 0.15f, 0.15f);
+	gl->glUniform3f(gl->glGetUniformLocation(p, "R_d"), 0.90f, 0.90f, 0.90f);
+	gl->glUniform3f(gl->glGetUniformLocation(p, "R_s"), 0.50f, 0.50f, 0.50f);
+	gl->glUniform1f(gl->glGetUniformLocation(p, "n_s"), 32.0f);
+
 	gl->glBindVertexArray(id_VAO_vrtenina);
 	gl->glDrawElements(GL_TRIANGLES, stIndeksov, GL_UNSIGNED_INT, nullptr);
 }
@@ -148,10 +169,10 @@ void WidgetPredogled::initializeGL() {
 	gl->glGenBuffers(1, &id_EBO_vrtenina);
 	gl->glBindVertexArray(id_VAO_vrtenina);
 	gl->glBindBuffer(GL_ARRAY_BUFFER, id_VBO_vrtenina);
-	gl->glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, id_EBO_vrtenina);   // dokler je VAO vezan!
-	gl->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Oglisce), (void*)offsetof(Oglisce, pos));
+	gl->glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, id_EBO_vrtenina);
+	gl->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Oglisce), reinterpret_cast<void *>(offsetof(Oglisce, pos)));
 	gl->glEnableVertexAttribArray(0);
-	gl->glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Oglisce), (void*)offsetof(Oglisce, norm));
+	gl->glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Oglisce), reinterpret_cast<void *>(offsetof(Oglisce, norm)));
 	gl->glEnableVertexAttribArray(1);
 	gl->glBindVertexArray(0);
 
@@ -161,4 +182,50 @@ void WidgetPredogled::initializeGL() {
 	if (err != 0) {
 		std::cerr << "OpenGL init napaka: " << err << std::endl;
 	}
+}
+
+static glm::vec3 naprej(const float y, const float p, const float k) {
+	return glm::vec3(-std::sin(y) * std::cos(p), std::sin(p), -std::cos(y) * std::cos(p)) * k;
+}
+
+static glm::vec3 desno(const float y, const float p, const float k) {
+	return glm::vec3(std::cos(y), 0.0f, -std::sin(y)) * k;
+}
+
+void WidgetPredogled::mousePressEvent(QMouseEvent* event) {
+	miskaKlikPos = event->position();
+}
+
+void WidgetPredogled::mouseMoveEvent(QMouseEvent *event) {
+	const QPointF diff = event->position() - miskaKlikPos;
+	miskaKlikPos = event->position();
+
+	if (event->buttons() & Qt::LeftButton) {
+		kamRot.x -= static_cast<float>(diff.x()) * 0.3f;
+		kamRot.y -= static_cast<float>(diff.y()) * 0.3f;
+		kamRot.y = glm::clamp(kamRot.y, -90.0f, 90.0f);
+		update();
+	} else if (event->buttons() & Qt::RightButton) {
+		const float yaw = glm::radians(kamRot.x);
+		const float pitch = glm::radians(kamRot.y);
+		kamPoz -= desno(yaw, pitch, static_cast<float>(diff.x()) * 0.01f);
+		kamPoz.y += static_cast<float>(diff.y()) * 0.01f;
+		update();
+	}
+}
+
+void WidgetPredogled::keyPressEvent(QKeyEvent* event) {
+	constexpr float korak = 0.2f;
+	const float yaw = glm::radians(kamRot.x);
+	const float pitch = glm::radians(kamRot.y);
+	switch (event->key()) {
+		case Qt::Key_W: kamPoz += naprej(yaw, pitch, korak); break;
+		case Qt::Key_S: kamPoz -= naprej(yaw, pitch, korak); break;
+		case Qt::Key_A: kamPoz -= desno(yaw, pitch, korak);  break;
+		case Qt::Key_D: kamPoz += desno(yaw, pitch, korak);  break;
+		case Qt::Key_Q: kamPoz.y -= korak; break;
+		case Qt::Key_E: kamPoz.y += korak; break;
+		default: return;
+	}
+	update();
 }

@@ -7,6 +7,7 @@
 
 #include <QOpenGLWidget>
 #include "glm/glm.hpp"
+#include <vector>
 
 constexpr float napaka_pri_deljenju = 0.0001f;
 

@@ -61,7 +61,7 @@ add_executable(individualna
 
 qt_add_resources(individualna "shaders"
         PREFIX "/shaders"
-        FILES vsencilnik.vert fsencilnik.frag
+        FILES vsencilnik.vert fsencilnik.frag vvrtenina.vert fvrtenina.frag
 )
 
 # ui_mainwindow.h (generated in the build dir) includes "widgetopengldraw.h"
