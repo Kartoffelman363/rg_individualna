@@ -33,6 +33,12 @@ WidgetOpenGLDraw::~WidgetOpenGLDraw() {
 	gl->glDeleteProgram(id_sencilni_program);
 }
 
+void WidgetOpenGLDraw::pocisti() {
+	lomljenka.clear();
+	posodobiLomljenka();
+	update();
+}
+
 void WidgetOpenGLDraw::nastaviOs(int i) {
 	os = static_cast<Os>(i);
 	update();

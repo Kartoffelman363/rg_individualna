@@ -14,6 +14,7 @@ public:
     explicit WidgetOpenGLDraw(QWidget* parent);
 
 	~WidgetOpenGLDraw() override;
+	void pocisti();
 public slots:
     void nastaviOs(int i);
 private:

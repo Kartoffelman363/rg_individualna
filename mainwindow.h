@@ -16,6 +16,9 @@ public:
 	explicit MainWindow(QWidget *parent = 0);
 	~MainWindow() override;
 
+public slots:
+	void on_pushButtonPocisti_clicked() const;
+
 private:
 	Ui::MainWindow *ui;
 };
