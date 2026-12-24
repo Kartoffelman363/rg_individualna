@@ -6,6 +6,8 @@
 #include <glm/glm.hpp>
 #include <vector>
 
+#include "krivulje.h"
+
 class WidgetOpenGLDraw : public QOpenGLWidget{
     Q_OBJECT
 public:
@@ -29,6 +31,9 @@ private:
 	std::vector<glm::vec3> lomljenka;
 	GLuint id_VAO_lomljenka{};
 	GLuint id_VBO_lomljenka{};
+	GLuint id_VAO_os{};
+	GLuint id_VBO_os{};
+	Os os = Os::Y;
 	bool sprememba = false;
 	const float marzaIzbireTocke = 10.0f;
 	void posodobiLomljenka();

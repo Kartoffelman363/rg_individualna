@@ -13,6 +13,7 @@
 #include <QMouseEvent>
 
 #include "helper.h"
+#include "krivulje.h"
 
 void WidgetOpenGLDraw::posodobiLomljenka() {
 	sprememba = true;
@@ -111,6 +112,20 @@ void WidgetOpenGLDraw::initializeGL() {
 	gl->glEnableVertexAttribArray(0);
 	gl->glBindVertexArray(0);
 
+	const glm::vec3 osi[] = {
+		{-1, 0, 0}, {1, 0, 0}, // x
+		{0, -1, 0}, {0, 1, 0}, // y
+		{0,  0, 0} // z
+	};
+	gl->glGenVertexArrays(1, &id_VAO_os);
+	gl->glGenBuffers(1, &id_VBO_os);
+	gl->glBindVertexArray(id_VAO_os);
+	gl->glBindBuffer(GL_ARRAY_BUFFER, id_VBO_os);
+	gl->glBufferData(GL_ARRAY_BUFFER, sizeof(osi), osi, GL_STATIC_DRAW);
+	gl->glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), nullptr);
+	gl->glEnableVertexAttribArray(0);
+	gl->glBindVertexArray(0);
+
 	gl->glEnable(GL_DEPTH_TEST);
 
 	const unsigned int err = gl->glGetError();
@@ -135,6 +150,17 @@ void WidgetOpenGLDraw::paintGL() {
 	gl->glUniformMatrix4fv(gl->glGetUniformLocation(id_sencilni_program, "PVM"),
 						   1, GL_FALSE, glm::value_ptr(PVM));
 	gl->glUniform1i(locVir, 4);
+
+	gl->glBindVertexArray(id_VAO_os);
+	gl->glUniform3f(locBarva, 0.8f, 0.1f, 0.1f);
+	switch (os) {
+		case Os::X: gl->glDrawArrays(GL_LINES, 0, 2); break;
+		case Os::Y: gl->glDrawArrays(GL_LINES, 2, 2); break;
+		case Os::Z:
+			gl->glPointSize(6.0f);
+			gl->glDrawArrays(GL_POINTS, 4, 1);
+			break;
+	}
 
 	gl->glBindVertexArray(id_VAO_lomljenka);
 	if (sprememba) {
