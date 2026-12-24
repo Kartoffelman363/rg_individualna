@@ -7,6 +7,7 @@ in vec3 gColor;
 uniform int vir_barve;
 uniform vec3 dimen_min;
 uniform vec3 dimen_max;
+uniform vec3 solid_color;
 
 out vec4 out_Color;
 void main() {
@@ -21,6 +22,9 @@ void main() {
             break;
         case 3:
             barva = vec3(gUV, 0.0);
+            break;
+        case 4:
+            barva = solid_color;
             break;
         default:
             barva = gColor;

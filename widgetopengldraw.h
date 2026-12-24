@@ -17,19 +17,20 @@ private:
 	void printProgramInfoLog(GLuint obj);
 	void printShaderInfoLog(GLuint obj);
 
+	glm::vec3 zaslonVScena(QPointF p) const;
+	int najblizjaTocka(QPointF p, float marza) const;
+
     QOpenGLFunctions_3_3_Core* gl;
 	unsigned int id_sencilni_program;
-	GLsizei st_oglisc = 0;
 
 	QPointF miskaKlikPos;
-
-	unsigned int id_buffer_trikotnik;
-	GLuint id_VAO_trikotnik;
 
 	//Lomljenka
 	std::vector<glm::vec3> lomljenka;
 	GLuint id_VAO_lomljenka;
 	GLuint id_VBO_lomljenka;
+	bool sprememba = false;
+	const float marzaIzbireTocke = 10.0f;
 protected:
     void paintGL() override;
 
