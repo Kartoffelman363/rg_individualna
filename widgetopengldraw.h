@@ -9,28 +9,29 @@
 class WidgetOpenGLDraw : public QOpenGLWidget{
     Q_OBJECT
 public:
-	WidgetOpenGLDraw(QWidget* parent);
+    explicit WidgetOpenGLDraw(QWidget* parent);
 
 	~WidgetOpenGLDraw() override;
 private:
 	void PrevediSencilnike();
-	void printProgramInfoLog(GLuint obj);
-	void printShaderInfoLog(GLuint obj);
+	void printProgramInfoLog(GLuint obj) const;
+	void printShaderInfoLog(GLuint obj) const;
 
 	glm::vec3 zaslonVScena(QPointF p) const;
 	int najblizjaTocka(QPointF p, float marza) const;
 
-    QOpenGLFunctions_3_3_Core* gl;
-	unsigned int id_sencilni_program;
+    QOpenGLFunctions_3_3_Core* gl{};
+	unsigned int id_sencilni_program{};
 
 	QPointF miskaKlikPos;
 
 	//Lomljenka
 	std::vector<glm::vec3> lomljenka;
-	GLuint id_VAO_lomljenka;
-	GLuint id_VBO_lomljenka;
+	GLuint id_VAO_lomljenka{};
+	GLuint id_VBO_lomljenka{};
 	bool sprememba = false;
 	const float marzaIzbireTocke = 10.0f;
+	void posodobiLomljenka();
 protected:
     void paintGL() override;
 
@@ -46,6 +47,7 @@ protected:
     void keyPressEvent(QKeyEvent *event)override;
     //virtual void keyReleaseEvent(QKeyEvent *event)override;
 signals:
+	void lomljenkaSpremenjena(const std::vector<glm::vec3>& tocke);
 
 public slots:
 

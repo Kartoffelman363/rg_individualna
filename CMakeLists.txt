@@ -51,6 +51,12 @@ add_executable(individualna
     mainwindow.ui
     widgetopengldraw.cpp
     widgetopengldraw.h
+        widgetpredogled.cpp
+        widgetpredogled.h
+        helper.cpp
+        helper.h
+        krivulje.cpp
+        krivulje.h
 )
 
 qt_add_resources(individualna "shaders"

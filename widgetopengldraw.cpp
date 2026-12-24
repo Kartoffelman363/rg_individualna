@@ -12,15 +12,11 @@
 #include <QFile>
 #include <QMouseEvent>
 
-std::string PreberiDatoteko(const QString& filename) {
-	QFile file(filename);
-	if (!file.open(QIODevice::ReadOnly)) {
-		std::cerr << "Could not open file: " << filename.toStdString() << std::endl;
-	}
-	std::string src = file.readAll().toStdString();
-	// Editors on Windows often save a UTF-8 BOM; GLSL requires #version to be the very first token.
-	if (src.rfind("\xEF\xBB\xBF", 0) == 0) src.erase(0, 3);
-	return src;
+#include "helper.h"
+
+void WidgetOpenGLDraw::posodobiLomljenka() {
+	sprememba = true;
+	emit lomljenkaSpremenjena(lomljenka);
 }
 
 WidgetOpenGLDraw::WidgetOpenGLDraw(QWidget *parent) : QOpenGLWidget(parent) {
@@ -34,24 +30,24 @@ WidgetOpenGLDraw::~WidgetOpenGLDraw() {
     gl->glDeleteProgram(id_sencilni_program);
 }
 
-void WidgetOpenGLDraw::printProgramInfoLog(GLuint obj) {
-    int infologLength = 0;
-    gl->glGetProgramiv(obj, GL_INFO_LOG_LENGTH, &infologLength);
-    if (infologLength > 0) {
-        std::unique_ptr<char[]> infoLog(new char[infologLength]);
+void WidgetOpenGLDraw::printProgramInfoLog(const GLuint obj) const {
+    int infoLogLength = 0;
+    gl->glGetProgramiv(obj, GL_INFO_LOG_LENGTH, &infoLogLength);
+    if (infoLogLength > 0) {
+        const std::unique_ptr<char[]> infoLog(new char[infoLogLength]);
         int charsWritten = 0;
-        gl->glGetProgramInfoLog(obj, infologLength, &charsWritten, infoLog.get());
+        gl->glGetProgramInfoLog(obj, infoLogLength, &charsWritten, infoLog.get());
         std::cerr << infoLog.get() << std::endl;
     }
 }
 
-void WidgetOpenGLDraw::printShaderInfoLog(GLuint obj) {
-    int infologLength = 0;
-    gl->glGetShaderiv(obj, GL_INFO_LOG_LENGTH, &infologLength);
-    if (infologLength > 0) {
-		std::unique_ptr<char[]> infoLog(new char[infologLength]);
+void WidgetOpenGLDraw::printShaderInfoLog(const GLuint obj) const {
+    int infoLogLength = 0;
+    gl->glGetShaderiv(obj, GL_INFO_LOG_LENGTH, &infoLogLength);
+    if (infoLogLength > 0) {
+		const std::unique_ptr<char[]> infoLog(new char[infoLogLength]);
 		int charsWritten = 0;
-        gl->glGetShaderInfoLog(obj, infologLength, &charsWritten, infoLog.get());
+        gl->glGetShaderInfoLog(obj, infoLogLength, &charsWritten, infoLog.get());
         std::cerr << infoLog.get() << std::endl;
 	}
 }
@@ -60,10 +56,10 @@ void WidgetOpenGLDraw::PrevediSencilnike() {
     id_sencilni_program = gl->glCreateProgram();
 
 	{  // vhod v senčilnik oglišč je in_Pos, izhod pa gl_Position (rezervirana beseda)
-        GLuint vs = gl->glCreateShader(GL_VERTEX_SHADER);
-		const auto vss = PreberiDatoteko(":/shaders/vsencilnik.vert");
+        const auto vs = gl->glCreateShader(GL_VERTEX_SHADER);
+		const auto vss = Helper::PreberiDatoteko(":/shaders/vsencilnik.vert");
         std::cout << vss <<std::endl;
-		const char *vssc = vss.c_str();
+		const auto vssc = vss.c_str();
         gl->glShaderSource(vs, 1, &vssc, nullptr);
         gl->glCompileShader(vs);
 		printShaderInfoLog(vs);
@@ -71,10 +67,10 @@ void WidgetOpenGLDraw::PrevediSencilnike() {
 	}
 
 	{  // out_Color je barva, ki bo prišla do zaslona
-        GLuint fs = gl->glCreateShader(GL_FRAGMENT_SHADER);
-        std::string fss = PreberiDatoteko(":/shaders/fsencilnik.frag");
+        const auto fs = gl->glCreateShader(GL_FRAGMENT_SHADER);
+        const auto fss = Helper::PreberiDatoteko(":/shaders/fsencilnik.frag");
         std::cout << fss << std::endl;
-		const char *fssc = fss.c_str();
+		const auto fssc = fss.c_str();
         gl->glShaderSource(fs, 1, &fssc, nullptr);
         gl->glCompileShader(fs);
 		printShaderInfoLog(fs);
@@ -193,7 +189,7 @@ void WidgetOpenGLDraw::mousePressEvent(QMouseEvent* event) {
 		} else {
 			lomljenka.push_back(zaslonVScena(miskaKlikPos));
 		}
-		sprememba = true;
+		posodobiLomljenka();
 		update();
 	}
 }

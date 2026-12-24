@@ -4,12 +4,10 @@
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow){
 	ui->setupUi(this);
+    connect(ui->lomljenkaWidget, &WidgetOpenGLDraw::lomljenkaSpremenjena,
+        ui->predogledWidget, &WidgetPredogled::nastaviTocke);
 }
 
 MainWindow::~MainWindow(){
     delete ui;
-}
-
-void MainWindow::on_pushButtonNaloziObjekt_clicked(){
-    ui->widget->setFocus();   // give keyboard focus back to the 3D view (otherwise WASD goes to the button)
 }
